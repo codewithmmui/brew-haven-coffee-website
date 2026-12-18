@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew Haven</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark-espresso: #3B2416;
+      --caramel: #C68B59;
+      --cream: #F5EBDD;
+      --white: #FFFFFF;
+      --border-radius: 12px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--white);
+      color: var(--dark-espresso);
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .section-title {
+      font-size: 2.4rem;
+      margin: 0 0 0.5rem;
+      color: var(--dark-espresso);
+    }
+
+    .section-subtitle {
+      margin: 0 0 2.5rem;
+      color: var(--caramel);
+    }
+
+    a {
+      text-decoration: none;
+      color: var(--caramel);
+    }
+
+    header {
+      position: fixed;
+      width: 100%;
+      background-color: var(--white);
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      transition: background-color 0.3s;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--caramel);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--dark-espresso);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0.25rem;
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background-color: var(--caramel);
+      border-radius: 5px;
+    }
+
+    .mobile-menu {
+      position: absolute;
+      top: 64px;
+      right: 1rem;
+      background-color: var(--white);
+      width: 250px;
+      border: 1px solid var(--caramel);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      padding: 0.5rem;
+      border-radius: var(--border-radius);
+    }
+
+    .mobile-menu a:hover {
+      background-color: var(--caramel);
+      color: var(--white);
+    }
+
+    section {
+      padding: 5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      scroll-margin-top: 64px;
+    }
+
+    /* Fade-in on scroll (JS adds .visible when a section enters the screen) */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+    }
+
+    .hero {
+      background-image: url(https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      height: 100vh;
+      color: var(--white);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .hero > div {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--border-radius);
+      background-color: var(--caramel);
+      color: var(--white);
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0 0.5rem;
+      transition: background-color 0.3s;
+    }
+
+    .hero button:hover {
+      background-color: var(--dark-espresso);
+    }
+
+    .features {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .feature {
+      background-color: var(--cream);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      flex: 1 1 250px;
+      transition: transform 0.3s;
+    }
+
+    .feature:hover {
+      transform: translateY(-5px);
+    }
+
+    .feature i {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .menu {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .menu-item {
+      background-color: var(--cream);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.3s;
+    }
+
+    .menu-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .menu-item h3 {
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-item p {
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-item .price {
+      font-weight: 600;
+      color: var(--dark-espresso);
+    }
+
+    .menu-filter {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .menu-filter button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: var(--border-radius);
+      background-color: var(--caramel);
+      color: var(--white);
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .menu-filter button:hover,
+    .menu-filter button.active {
+      background-color: var(--dark-espresso);
+    }
+
+    .about {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .about img {
+      width: 100%;
+      max-width: 500px;
+      height: 420px;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+      border-radius: var(--border-radius);
+    }
+
+    .about-text {
+      flex: 1;
+      padding: 0 2rem;
+      text-align: left;
+      line-height: 1.7;
+    }
+
+    .about-text .section-title { text-align: left; }
+
+    .reviews {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .review {
+      background-color: var(--cream);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .review h4 {
+      margin-bottom: 0.5rem;
+    }
+
+    .stars { color: #E0A526; letter-spacing: 2px; }
+
+    .review p {
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    .contact {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .contact-form {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+      border: 1px solid var(--caramel);
+      border-radius: var(--border-radius);
+      font: inherit;
+      color: var(--dark-espresso);
+    }
+
+    .contact-form textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      outline: 2px solid var(--caramel);
+      outline-offset: 1px;
+    }
+
+    .contact-form button {
+      width: 100%;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.75rem;
+      background-color: var(--caramel);
+      color: var(--white);
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .contact-form button:hover {
+      background-color: var(--dark-espresso);
+    }
+
+    .form-message {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+    }
+
+    .form-message.success { display: block; background: #E3F1E0; color: #2E6B2A; }
+    .form-message.error { display: block; background: #F8E1DE; color: #9B2C1F; }
+
+    .contact-info {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .contact-info p {
+      margin: 0.5rem 0;
+    }
+
+    footer {
+      background-color: var(--dark-espresso);
+      color: var(--white);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--caramel);
+      margin-bottom: 1rem;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .socials a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream);
+      font-size: 1.1rem;
+      transition: background-color 0.3s;
+    }
+
+    .socials a:hover { background: var(--caramel); }
+
+    .footer-links {
+      flex-wrap: wrap;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--caramel);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--caramel);
+      color: var(--white);
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      display: none;
+      font: inherit;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 900;
+      transition: background-color 0.3s;
+    }
+
+    .back-to-top:hover {
+      background-color: var(--dark-espresso);
+    }
+
+    @media (max-width: 768px) {
+      .hamburger {
+        display: flex;
+      }
+
+      nav {
+        display: none;
+      }
+
+      header {
+        padding: 1rem;
+      }
+
+      section {
+        padding: 4rem 1.25rem;
+      }
+
+      .section-title {
+        font-size: 1.9rem;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .about-text {
+        padding: 0;
+      }
+
+      .menu-item {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .menu-item h3 {
+        margin-bottom: 0.5rem;
+      }
+
+      .menu-item p {
+        margin-bottom: 1rem;
+      }
+
+      .features {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .about {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .about img {
+        margin-bottom: 2rem;
+      }
+
+      .reviews {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-form {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">☕ Brew Haven</div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="hamburger" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <div>
+      <h1>Freshly Brewed, Just for You</h1>
+      <p>Experience the perfect blend of aroma and flavor in every cup.</p>
+      <div>
+        <button onclick="document.getElementById('menu').scrollIntoView({ behavior: 'smooth' })">View Menu</button>
+        <button onclick="document.getElementById('contact').scrollIntoView({ behavior: 'smooth' })">Order Now</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="section-title">Why Brew Haven?</h2>
+    <p class="section-subtitle">Three reasons our regulars keep coming back</p>
+    <div class="features">
+      <div class="feature">
+        <i>🫘</i>
+        <h3>Fresh Beans</h3>
+        <p>Handpicked from the finest coffee farms around the world.</p>
+      </div>
+      <div class="feature">
+        <i>👨‍🍳</i>
+        <h3>Expert Baristas</h3>
+        <p>Our baristas are trained to perfection, ensuring every cup is exceptional.</p>
+      </div>
+      <div class="feature">
+        <i>🛋️</i>
+        <h3>Cozy Space</h3>
+        <p>Relax in our warm and welcoming atmosphere, perfect for any occasion.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <h2 class="section-title">Our Menu</h2>
+    <p class="section-subtitle">Hand-crafted drinks and fresh bakes</p>
+    <div class="menu-filter">
+      <button class="active" onclick="filterMenu('all', this)">All</button>
+      <button onclick="filterMenu('coffee', this)">Coffee</button>
+      <button onclick="filterMenu('snacks', this)">Snacks</button>
+    </div>
+    <div class="menu" id="menuItems">
+      <div class="menu-item" data-category="coffee">
+        <h3>Espresso</h3>
+        <p>Rich and bold, our espresso is made with care.</p>
+        <span class="price">₹45</span>
+      </div>
+      <div class="menu-item" data-category="coffee">
+        <h3>Cappuccino</h3>
+        <p>A perfect balance of coffee and milk.</p>
+        <span class="price">₹55</span>
+      </div>
+      <div class="menu-item" data-category="coffee">
+        <h3>Latte</h3>
+        <p>Smooth and creamy, with a hint of espresso.</p>
+        <span class="price">₹60</span>
+      </div>
+      <div class="menu-item" data-category="coffee">
+        <h3>Mocha</h3>
+        <p>Chocolatey and rich, with a touch of espresso.</p>
+        <span class="price">₹65</span>
+      </div>
+      <div class="menu-item" data-category="coffee">
+        <h3>Cold Brew</h3>
+        <p>A refreshing, smooth cold brew for hot days.</p>
+        <span class="price">₹50</span>
+      </div>
+      <div class="menu-item" data-category="coffee">
+        <h3>Americano</h3>
+        <p>Espresso with hot water, bold and strong.</p>
+        <span class="price">₹40</span>
+      </div>
+      <div class="menu-item" data-category="snacks">
+        <h3>Croissant</h3>
+        <p>A flaky, buttery croissant to start your day.</p>
+        <span class="price">₹60</span>
+      </div>
+      <div class="menu-item" data-category="snacks">
+        <h3>Chocolate Muffin</h3>
+        <p>A moist and rich chocolate muffin with a hint of espresso.</p>
+        <span class="price">₹55</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800" alt="Brew Haven">
+      <div class="about-text">
+        <h2 class="section-title">About Brew Haven</h2>
+        <p>Since 2015, we've been roasting beans with love. Our mission is to bring you the best coffee experience in every cup, with a warm and welcoming environment.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <h2 class="section-title">What Our Customers Say</h2>
+    <p class="section-subtitle">Real words from real coffee lovers</p>
+    <div class="reviews">
+      <div class="review">
+        <h4>Emma T.</h4>
+        <div class="stars" aria-label="5 out of 5 stars">⭐⭐⭐⭐⭐</div>
+        <p>"The best coffee I've ever had! The baristas are amazing and the atmosphere is perfect."</p>
+      </div>
+      <div class="review">
+        <h4>James L.</h4>
+        <div class="stars" aria-label="5 out of 5 stars">⭐⭐⭐⭐⭐</div>
+        <p>"I come here every day for my morning coffee. The menu is always fresh and the service is top-notch."</p>
+      </div>
+      <div class="review">
+        <h4>Sophia M.</h4>
+        <div class="stars" aria-label="5 out of 5 stars">⭐⭐⭐⭐⭐</div>
+        <p>"The croissants are to die for! Definitely recommend this place for anyone who loves coffee and good food."</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <h2 class="section-title">Contact Us</h2>
+      <p class="section-subtitle">Questions, bulk orders or feedback? Drop us a line.</p>
+      <form class="contact-form" novalidate onsubmit="submitForm(event)">
+        <input type="text" id="name" placeholder="Your Name" aria-label="Your Name">
+        <input type="email" id="email" placeholder="Your Email" aria-label="Your Email">
+        <textarea id="message" placeholder="Your Message" aria-label="Your Message"></textarea>
+        <button type="submit">Send</button>
+        <div class="form-message" id="formMessage" role="status"></div>
+      </form>
+      <div class="contact-info">
+        <p>📍 123 Coffee Lane, Brew City</p>
+        <p>📞 +91 98765 43210</p>
+        <p>⏰ Mon–Sun, 8 AM – 10 PM</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">☕ Brew Haven</div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="socials">
+      <a href="#" aria-label="Instagram">📸</a>
+      <a href="#" aria-label="Facebook">👍</a>
+      <a href="#" aria-label="X (Twitter)">🐦</a>
+      <a href="#" aria-label="YouTube">▶️</a>
+    </div>
+    <p>© 2026 Brew Haven. All rights reserved.</p>
+  </footer>
+
+  <button class="back-to-top" onclick="scrollToTop()">Back to top</button>
+
+  <script>
+    function toggleMenu(forceClose) {
+      const menu = document.getElementById('mobileMenu');
+      const btn = document.querySelector('.hamburger');
+      const open = forceClose ? false : !menu.classList.contains('open');
+      menu.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open);
+    }
+
+    function filterMenu(category, button) {
+      const items = document.querySelectorAll('#menuItems .menu-item');
+      items.forEach(item => {
+        if (category === 'all' || item.getAttribute('data-category') === category) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+      document.querySelectorAll('.menu-filter button').forEach(b => b.classList.remove('active'));
+      if (button) button.classList.add('active');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('scroll', () => {
+      const btn = document.querySelector('.back-to-top');
+      if (window.scrollY > 300) {
+        btn.style.display = 'block';
+      } else {
+        btn.style.display = 'none';
+      }
+    });
+
+    function submitForm(e) {
+      e.preventDefault();
+      const form = e.target;
+      const msg = document.getElementById('formMessage');
+      const name = form.querySelector('#name').value.trim();
+      const email = form.querySelector('#email').value.trim();
+      const message = form.querySelector('#message').value.trim();
+      msg.className = 'form-message';
+      if (!name || !email || !message) {
+        msg.textContent = 'Please fill in your name, email and message.';
+        msg.classList.add('error');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.textContent = 'Please enter a valid email address.';
+        msg.classList.add('error');
+        return;
+      }
+      msg.textContent = 'Thank you! Your message has been sent. ☕';
+      msg.classList.add('success');
+      form.reset();
+    }
+
+    // Smooth scrolling (and close the mobile menu after a link is tapped)
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+        toggleMenu(true);
+      });
+    });
+
+    // Fade-in sections as they scroll into view
+    const sections = document.querySelectorAll('section');
+    sections.forEach(s => s.classList.add('fade-in'));
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      sections.forEach(s => observer.observe(s));
+    } else {
+      sections.forEach(s => s.classList.add('visible'));
+    }
+  </script>
+</body>
+</html>
